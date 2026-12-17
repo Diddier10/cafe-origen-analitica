@@ -639,3 +639,123 @@ Donde n es el número de productos o ventas, p es el número de pares ciudad-pro
 ### Conclusión
 
 El MiniReto 10 permitió aplicar búsqueda de complementos y conteo de frecuencias mediante Map. Se reemplazaron comparaciones repetitivas por búsquedas de tiempo constante esperado, logrando soluciones lineales para los problemas de negocio.
+## MiniReto 11 — Ventana deslizante y dos punteros
+
+### 1. Entender
+
+La gerente solicitó identificar la mejor semana de ventas, entendida como siete días consecutivos con el mayor total. También se necesitaba encontrar dos productos distintos cuya suma fuera lo más cercana posible a un presupuesto sin superarlo.
+
+Se implementaron tres funciones principales:
+
+- `mejorSemanaBruta(dias, k)`.
+- `mejorSemana(dias, k)`.
+- `parMasCercano(precios, presupuesto)`.
+
+### 2. Ejemplos y casos borde
+
+Para la mejor semana se utilizaron los 30 totales diarios de septiembre, con una ventana de siete días.
+
+La mejor semana encontrada fue del día 24 al día 30, con un total de 3.670 miles de pesos ($3.670.000).
+
+Para los presupuestos de productos se probaron:
+
+- $100.000: Filtros de papel x100 y Origen Huila 1 kg, total $97.000.
+- $140.000: Origen Sierra 500 g y Prensa francesa, total $140.000.
+- $40.000: no existe una combinación válida, resultado null.
+
+También se comprobaron ventanas con tamaño inválido, tamaño superior al arreglo, presupuesto insuficiente y arreglos vacíos.
+
+### 3. Fuerza bruta
+
+La función `mejorSemanaBruta` utiliza dos ciclos: el primero selecciona el inicio de cada ventana y el segundo vuelve a sumar sus días.
+
+Su complejidad temporal es O(n × k), donde n representa la cantidad de días y k el tamaño de la ventana.
+
+Su complejidad espacial auxiliar es O(1).
+
+### 4. Idea de optimización
+
+Para `mejorSemana` se aplicó la técnica de ventana deslizante.
+
+Primero se calcula la suma de los primeros k días. Después, para avanzar una posición, se suma el nuevo día que entra y se resta el día que sale.
+
+Esto evita volver a sumar todos los elementos de cada ventana.
+
+Para `parMasCercano` se aplicó la técnica de dos punteros. Primero se ordenan los productos por precio. Después se utilizan dos posiciones, una al inicio y otra al final del arreglo.
+
+- Si la suma supera el presupuesto, se mueve el puntero derecho hacia la izquierda.
+- Si la suma no supera el presupuesto, se guarda la pareja si mejora el resultado y se mueve el puntero izquierdo hacia la derecha.
+
+### 5. Implementación
+
+Se implementaron las funciones:
+
+- `mejorSemanaBruta(dias, k)`.
+- `mejorSemana(dias, k)`.
+- `parMasCercano(precios, presupuesto)`.
+
+La ventana deslizante mantiene una suma acumulada. Los dos punteros trabajan sobre una copia ordenada del catálogo, sin modificar el arreglo original.
+
+### 6. Traza de la ventana deslizante
+
+Para las primeras tres posiciones con k = 7:
+
+| Ventana | Días | Total |
+|---|---|---:|
+| Primera | 1 al 7 | 3.230 |
+| Segunda | 2 al 8 | 3.210 |
+| Tercera | 3 al 9 | 3.090 |
+
+Para pasar de la primera a la segunda ventana se resta el día 1 (320) y se suma el día 8 (300).
+
+Para pasar de la segunda a la tercera se resta el día 2 (410) y se suma el día 9 (290).
+
+### Traza de dos punteros para presupuesto de $100.000
+
+Los productos se ordenaron de menor a mayor precio:
+
+| Paso | Precio izquierdo | Precio derecho | Suma | Decisión |
+|---|---:|---:|---:|---|
+| 1 | 18.000 | 120.000 | 138.000 | Mover derecha |
+| 2 | 18.000 | 95.000 | 113.000 | Mover derecha |
+| 3 | 18.000 | 79.000 | 97.000 | Guardar pareja; mover izquierda |
+| 4 | 26.000 | 79.000 | 105.000 | Mover derecha |
+| 5 | 26.000 | 45.000 | 71.000 | Mover izquierda |
+| 6 | 35.000 | 45.000 | 80.000 | Mover izquierda |
+| 7 | 42.000 | 45.000 | 87.000 | Mover izquierda |
+
+La mejor pareja fue Filtros de papel x100 y Origen Huila 1 kg, con un total de $97.000.
+
+### Resultados de rendimiento
+
+Se generaron 100.000 días aleatorios y se compararon ambas implementaciones:
+
+| Implementación | Tiempo |
+|---|---:|
+| Fuerza bruta | 2,228 ms |
+| Ventana deslizante | 0,724 ms |
+
+Ambas versiones devolvieron el mismo resultado:
+
+- Total: 6.421.
+- Día de inicio: 62.793.
+
+La ventana deslizante fue aproximadamente 3,08 veces más rápida en esta ejecución.
+
+### Complejidad algorítmica
+
+| Función | Complejidad temporal | Complejidad espacial auxiliar |
+|---|---|---|
+| `mejorSemanaBruta` | O(n × k) | O(1) |
+| `mejorSemana` | O(n) | O(1) |
+| Ordenamiento para `parMasCercano` | O(n log n) | O(n) por la copia |
+| Recorrido de dos punteros | O(n) | O(1) |
+| `parMasCercano` completo | O(n log n) | O(n) |
+
+La ventana deslizante es O(n) porque cada elemento se incorpora y se retira como máximo una vez.
+
+La función `parMasCercano` es O(n log n) por el ordenamiento inicial. El recorrido posterior con dos punteros es O(n), por lo que el ordenamiento determina la complejidad total.
+
+### Conclusión
+
+El MiniReto 11 permitió aplicar dos técnicas de optimización a problemas reales de Café Origen. La ventana deslizante redujo el trabajo repetitivo al calcular semanas consecutivas y los

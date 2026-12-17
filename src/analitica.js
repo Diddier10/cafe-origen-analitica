@@ -341,6 +341,103 @@ function primerClienteUnico(ventas) {
     return null;
 }
 
+function mejorSemanaBruta(dias, k) {
+    if (!Number.isInteger(k) || k <= 0 || k > dias.length) {
+        return null;
+    }
+
+    let mejorTotal = -Infinity;
+    let mejorInicio = 0;
+
+    for (let i = 0; i <= dias.length - k; i++) {
+        let total = 0;
+
+        for (let j = i; j < i + k; j++) {
+            total += dias[j];
+        }
+
+        if (total > mejorTotal) {
+            mejorTotal = total;
+            mejorInicio = i;
+        }
+    }
+
+    return {
+        total: mejorTotal,
+        diaInicio: mejorInicio + 1
+    };
+}
+
+function mejorSemana(dias, k) {
+    if (!Number.isInteger(k) || k <= 0 || k > dias.length) {
+        return null;
+    }
+
+    let totalActual = 0;
+
+    // Calcular la primera ventana.
+    for (let i = 0; i < k; i++) {
+        totalActual += dias[i];
+    }
+
+    let mejorTotal = totalActual;
+    let mejorInicio = 0;
+
+    // Deslizar la ventana.
+    for (let i = k; i < dias.length; i++) {
+        totalActual += dias[i];
+        totalActual -= dias[i - k];
+
+        if (totalActual > mejorTotal) {
+            mejorTotal = totalActual;
+            mejorInicio = i - k + 1;
+        }
+    }
+
+    return {
+        total: mejorTotal,
+        diaInicio: mejorInicio + 1
+    };
+}
+
+function parMasCercano(precios, presupuesto) {
+    if (!Array.isArray(precios) || precios.length < 2) {
+        return null;
+    }
+
+    const ordenados = [...precios].sort(
+        (a, b) => a.precio - b.precio
+    );
+
+    let izquierda = 0;
+    let derecha = ordenados.length - 1;
+
+    let mejorSuma = -Infinity;
+    let mejorPar = null;
+
+    while (izquierda < derecha) {
+        const suma =
+            ordenados[izquierda].precio +
+            ordenados[derecha].precio;
+
+        if (suma <= presupuesto) {
+            if (suma > mejorSuma) {
+                mejorSuma = suma;
+                mejorPar = [
+                    ordenados[izquierda],
+                    ordenados[derecha]
+                ];
+            }
+
+            izquierda++;
+        } else {
+            derecha--;
+        }
+    }
+
+    return mejorPar;
+}
+
 
 
 function totalCiudadCadena(ventas, ciudad) {
@@ -414,5 +511,8 @@ module.exports = {
     comboRegaloFuerzaBruta,
     comboRegalo,
     productoEstrellaPorCiudad,
-    primerClienteUnico
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };

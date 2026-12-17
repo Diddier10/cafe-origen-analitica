@@ -274,13 +274,19 @@ function comboRegalo(catalogo, valor) {
 }
 
 
+
 function productoEstrellaPorCiudad(ventas) {
     const frecuencias = new Map();
 
-    // Primer recorrido: contar productos por ciudad.
+    // Primer recorrido: contar productos por ciudad normalizada.
     for (const venta of ventas) {
-        const ciudad = venta.ciudad;
-        const producto = venta.producto;
+        if (typeof venta.ciudad !== 'string' ||
+            typeof venta.producto !== 'string') {
+            continue;
+        }
+
+        const ciudad = formatearCiudad(venta.ciudad);
+        const producto = venta.producto.trim();
 
         if (!frecuencias.has(ciudad)) {
             frecuencias.set(ciudad, new Map());
@@ -317,6 +323,7 @@ function productoEstrellaPorCiudad(ventas) {
 
     return resultados;
 }
+
 
 function primerClienteUnico(ventas) {
     const frecuencias = new Map();

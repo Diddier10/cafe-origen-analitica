@@ -756,6 +756,30 @@ La ventana deslizante es O(n) porque cada elemento se incorpora y se retira como
 
 La función `parMasCercano` es O(n log n) por el ordenamiento inicial. El recorrido posterior con dos punteros es O(n), por lo que el ordenamiento determina la complejidad total.
 
-### Conclusión
+El MiniReto 11 permitió aplicar dos técnicas de optimización a problemas reales de Café Origen. La ventana deslizante redujo el trabajo repetitivo al calcular semanas consecutivas y los dos punteros permitieron encontrar parejas de productos después de ordenar los precios. Ambas técnicas demostraron cómo elegir una estrategia algorítmica adecuada mejora el procesamiento de los datos.
 
-El MiniReto 11 permitió aplicar dos técnicas de optimización a problemas reales de Café Origen. La ventana deslizante redujo el trabajo repetitivo al calcular semanas consecutivas y los
+## Cierre del proyecto — Versión 1.0
+
+### Estado final
+
+El motor Café Origen Analítica v1.0 integra funciones para analizar ventas, calcular indicadores comerciales, identificar patrones de compra y recomendar combinaciones de productos.
+
+### Logros técnicos
+
+- Se implementaron indicadores de ingresos, unidades, ventas por ciudad y productos.
+- Se compararon ciclos tradicionales con métodos de arreglos.
+- Se optimizó la identificación de clientes recurrentes mediante Set y Map.
+- Se implementaron búsquedas de complementos y conteo de frecuencias.
+- Se aplicó ventana deslizante para analizar periodos consecutivos.
+- Se utilizaron dos punteros para encontrar parejas de productos cercanas a un presupuesto.
+- Se integraron las funciones en un reporte ejecutable desde la terminal.
+
+### Validación
+
+Se comprobó el funcionamiento del reporte con los datos originales, con 100.000 ventas generadas y con un arreglo de cero ventas. También se conservaron las pruebas de complejidad, rendimiento y casos borde desarrolladas durante los MiniRetos.
+
+### Aprendizajes
+
+El desarrollo permitió comprender que resolver un problema no consiste únicamente en obtener el resultado correcto. También es necesario analizar el crecimiento del algoritmo, el consumo de memoria, los casos borde y el comportamiento ante grandes volúmenes de información.
+
+**Resultado final:** Café Origen Analítica v1.0 integra las soluciones desarrolladas durante los MiniRetos en un motor de análisis comercial funcional, documentado y probado.

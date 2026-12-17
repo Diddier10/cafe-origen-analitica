@@ -1,141 +1,292 @@
 
-# Informe de rendimiento — Motor de analítica v0.2
+# Informe de rendimiento — Café Origen Analítica v1.0
 
 ## 1. Objetivo
 
-Evaluar el rendimiento y la complejidad temporal y espacial de las funciones del motor de analítica utilizando un conjunto de 10.000 ventas.
+Documentar el comportamiento temporal y espacial de las funciones del motor de analítica, comparar las soluciones iniciales con las optimizadas y registrar las pruebas realizadas con diferentes tamaños de datos.
 
-Las mediciones se realizaron con Node.js mediante `performance.now()`. Se ejecutaron cinco repeticiones por función y se calculó el promedio, excepto `clientesRecurrentes`, que se ejecutó una vez debido a su mayor coste computacional.
+El proyecto evolucionó desde funciones básicas de análisis hasta un reporte integrado que utiliza ciclos, métodos de arreglos, Set, Map, ventana deslizante y dos punteros.
 
-Los tiempos dependen del equipo, el entorno de ejecución y los datos generados. Por tanto, deben interpretarse como resultados experimentales y no como tiempos universales.
+Las mediciones dependen del equipo, la versión de Node.js, los datos generados y las condiciones de ejecución. Los tiempos registrados son resultados experimentales, no valores universales.
 
-## 2. Resultados de rendimiento y complejidad
+## 2. Complejidad de las funciones principales
 
-| Función | Qué hace | Complejidad temporal | Complejidad espacial | Justificación | Tiempo con 10.000 ventas |
-|---|---|---|---|---|---:|
-| `valorVenta` | Calcula el valor de una venta. | O(1) por venta | O(1) | Realiza operaciones sobre un único registro. | 0,424 ms por 10.000 llamadas |
-| `totalVendido` | Calcula el valor total vendido. | O(n) | O(1) | Recorre las ventas y acumula un total. | 0,223 ms |
-| `unidadesVendidas` | Suma las unidades vendidas. | O(n) | O(1) | Recorre una vez el arreglo y mantiene un acumulador. | 0,296 ms |
-| `ventaMayor` | Encuentra la venta de mayor valor. | O(n) | O(1) | Compara cada venta con el máximo actual. | 0,246 ms |
-| `ticketPromedio` | Calcula el promedio del valor de las ventas. | O(n) | O(1) | Calcula el total y el número de ventas mediante recorridos lineales. | 0,272 ms |
-| `ventasPorCiudad` | Calcula el total para una ciudad específica. | O(n) | O(1) | Recorre las ventas y acumula únicamente las que corresponden a la ciudad. | 0,658 ms |
-| `totalVendidoM` | Calcula el total usando métodos de arreglos. | O(n) | O(n) | Utiliza operaciones como `filter`, `map` y `reduce`, que pueden crear arreglos intermedios. | 0,444 ms |
-| `unidadesVendidasM` | Calcula las unidades mediante métodos de arreglos. | O(n) | O(n) | Recorre los datos y genera arreglos intermedios. | 0,415 ms |
-| `ventasPorCiudadM` | Calcula las ventas de una ciudad usando métodos de arreglos. | O(n) | O(n) | Filtra y transforma los registros antes de acumularlos. | 0,407 ms |
-| `ventaMayorM` | Encuentra la venta mayor usando métodos de arreglos. | O(n) | O(n) | Utiliza filtrado y reducción sobre los registros. | 0,337 ms |
-| `ticketPromedioM` | Calcula el ticket promedio con métodos de arreglos. | O(n) | O(n) | Combina operaciones que recorren los datos y generan arreglos intermedios. | 0,476 ms |
-| `totalPorCiudad` | Agrupa y calcula el valor vendido por ciudad. | O(n) | O(c) | Recorre las ventas y almacena acumulados por ciudad. c representa el número de ciudades. | 3,530 ms |
-| `unidadesPorProducto` | Agrupa las unidades vendidas por producto. | O(n) | O(p) | Usa una estructura de acumulación por producto. p representa los productos distintos. | 0,663 ms |
-| `topProductosPorValor` | Obtiene los productos con mayor valor vendido. | O(n + p log p) | O(p) | Acumula por producto y ordena los productos para obtener los primeros k. | 0,787 ms |
-| `ventasDelDia` | Obtiene las ventas de una fecha determinada. | O(n) | O(r) | Recorre las ventas y devuelve un arreglo con los r registros que coinciden. | 0,265 ms |
-| `clientesRecurrentes` | Identifica clientes que aparecen más de una vez. | O(n²) observado; hasta O(n³) en el peor caso | O(n) | Usa recorridos anidados y búsquedas con `includes`, que pueden aumentar el coste al crecer el arreglo de recurrentes. | 406,822 ms |
-| `totalCiudadCadena` | Calcula el total de una ciudad usando métodos encadenados. | O(n) | O(n) | Usa `map`, `filter`, otro `map` y `reduce`, creando arreglos intermedios. | 0,930 ms |
-| `totalCiudadUnaPasada` | Calcula el total de una ciudad mediante un único recorrido. | O(n) | O(1) | Utiliza un ciclo y un acumulador sin crear arreglos intermedios. | 0,405 ms |
+| Función | Qué hace | Complejidad temporal | Complejidad espacial | Justificación |
+|---|---|---|---|---|
+| `valorVenta` | Calcula el valor de una venta. | O(1) | O(1) | Multiplica cantidad por precio. |
+| `totalVendido` | Calcula el total vendido. | O(n) | O(1) | Recorre las ventas y acumula el total. |
+| `unidadesVendidas` | Suma las unidades vendidas. | O(n) | O(1) | Recorre los registros y mantiene un acumulador. |
+| `ventaMayor` | Encuentra la venta de mayor valor. | O(n) | O(1) | Compara cada venta con el máximo actual. |
+| `ticketPromedio` | Calcula el promedio por registro válido. | O(n) | O(1) | Cuenta ventas válidas y calcula el total mediante recorridos lineales. |
+| `ventasPorCiudad` | Calcula el total de una ciudad. | O(n) | O(1) | Recorre las ventas y acumula las coincidencias. |
+| `totalPorCiudad` | Agrupa el valor vendido por ciudad. | O(n) esperado | O(c) | Usa un objeto de acumulación por ciudad. |
+| `unidadesPorProducto` | Agrupa las unidades por producto. | O(n) esperado | O(p) | Acumula las unidades de cada producto. |
+| `topProductosPorValor` | Obtiene los productos con mayor valor vendido. | O(n + p log p) | O(p) | Acumula por producto y ordena el ranking. |
+| `ventasDelDia` | Filtra las ventas de una fecha. | O(n) | O(r) | Recorre los registros y devuelve las coincidencias. |
+| `clientesRecurrentes` | Identifica clientes repetidos con la solución original. | O(n²) observado; hasta O(n³) en el peor caso | O(n) | Utiliza ciclos anidados y búsquedas con `includes()`. |
+| `clientesRecurrentesSet` | Identifica clientes recurrentes con Set. | O(n) esperado | O(u) | Usa conjuntos para registrar clientes vistos y recurrentes. |
+| `comprasPorCliente` | Cuenta las compras de cada cliente. | O(n) esperado | O(u) | Utiliza un Map de frecuencias. |
+| `clientesRecurrentesMap` | Identifica clientes con más de una compra. | O(n) esperado | O(u) | Cuenta las compras y selecciona los clientes con frecuencia mayor que uno. |
+| `comboRegaloFuerzaBruta` | Busca dos productos que sumen un valor exacto. | O(n²) | O(1) | Compara todos los pares posibles. |
+| `comboRegalo` | Busca una pareja mediante complementos. | O(n) esperado | O(n) | Utiliza Map para consultar los precios complementarios. |
+| `productoEstrellaPorCiudad` | Encuentra el producto más frecuente por ciudad. | O(n) esperado | O(q) | Cuenta combinaciones ciudad-producto con Map y después encuentra el máximo. |
+| `primerClienteUnico` | Encuentra el primer cliente con una sola compra. | O(n) esperado | O(u) | Cuenta compras con Map y realiza un segundo recorrido. |
+| `mejorSemanaBruta` | Busca la mejor ventana de k días. | O(n × k) | O(1) | Vuelve a sumar cada ventana. |
+| `mejorSemana` | Busca la mejor ventana con ventana deslizante. | O(n) | O(1) | Actualiza la suma agregando el nuevo día y retirando el anterior. |
+| `parMasCercano` | Encuentra dos productos cuya suma se acerque al presupuesto sin superarlo. | O(n log n) | O(n) | Ordena una copia y recorre con dos punteros. |
+| `totalCiudadCadena` | Calcula el total mediante métodos encadenados. | O(n) | O(n) | Crea arreglos intermedios con map y filter. |
+| `totalCiudadUnaPasada` | Calcula el total con un solo recorrido. | O(n) | O(1) | Usa un ciclo y un acumulador. |
 
-**Convenciones:** n = número de ventas; c = número de ciudades; p = número de productos distintos; r = número de ventas que coinciden con el filtro.
+**Convenciones:**
 
-En `clientesRecurrentes`, O(n²) describe el comportamiento observado con los datos de prueba. El uso de `includes()` sobre un arreglo que puede crecer introduce un coste adicional y permite un peor caso teórico de O(n³).
+- n: cantidad de ventas o elementos de entrada.
+- c: cantidad de ciudades distintas.
+- p: cantidad de productos distintos.
+- u: cantidad de clientes distintos.
+- q: cantidad de combinaciones ciudad-producto distintas.
+- r: cantidad de registros que coinciden con un filtro.
 
-## 3. Comparación de las implementaciones por ciudad
+Las operaciones de Set y Map tienen complejidad O(1) esperada para búsquedas e inserciones, por lo que los algoritmos que las utilizan presentan complejidad lineal esperada.
 
-Se compararon las dos implementaciones de `totalCiudad`:
+En `clientesRecurrentes`, el comportamiento cuadrático observado corresponde a las pruebas realizadas. El uso de `includes()` puede añadir un coste adicional y producir un peor caso teórico de O(n³).
 
-| Implementación | Tiempo promedio |
+## 3. Mediciones históricas con 10.000 ventas
+
+Las siguientes mediciones pertenecen a las pruebas de rendimiento realizadas durante la versión anterior del motor. Se conservan como referencia experimental.
+
+| Función | Tiempo registrado |
 |---|---:|
+| `valorVenta` | 0,424 ms por 10.000 llamadas |
+| `totalVendido` | 0,223 ms |
+| `unidadesVendidas` | 0,296 ms |
+| `ventaMayor` | 0,246 ms |
+| `ticketPromedio` | 0,272 ms |
+| `ventasPorCiudad` | 0,658 ms |
+| `totalVendidoM` | 0,444 ms |
+| `unidadesVendidasM` | 0,415 ms |
+| `ventasPorCiudadM` | 0,407 ms |
+| `ventaMayorM` | 0,337 ms |
+| `ticketPromedioM` | 0,476 ms |
+| `totalPorCiudad` | 3,530 ms |
+| `unidadesPorProducto` | 0,663 ms |
+| `topProductosPorValor` | 0,787 ms |
+| `ventasDelDia` | 0,265 ms |
+| `clientesRecurrentes` | 406,822 ms |
 | `totalCiudadCadena` | 0,930 ms |
 | `totalCiudadUnaPasada` | 0,405 ms |
 
-La implementación de una pasada fue aproximadamente 2,30 veces más rápida en esta prueba.
+Los tiempos son específicos de aquella ejecución y no deben confundirse con una medición integral del reporte v1.0.
 
-La versión encadenada crea arreglos intermedios y realiza varias operaciones sobre los datos. La versión de una pasada recorre las ventas una sola vez, utiliza un acumulador y tiene espacio auxiliar constante.
+## 4. MiniReto 5 — Medición de operaciones
 
-Por rendimiento y consumo de memoria, la versión de una pasada resulta preferible.
+Se instrumentaron cuatro funciones para contar operaciones con diferentes tamaños de entrada.
 
-## 4. Proyección para 1.000.000 de ventas
+### Resultados
 
-Para las funciones lineales se utiliza una extrapolación proporcional: pasar de 10.000 a 1.000.000 ventas representa multiplicar el tiempo por 100.
+| Ventas (n) | `totalVendido` | `ventaMayor` | `totalPorCiudad` | `primeraVenta` |
+|---:|---:|---:|---:|---:|
+| 100 | 200 | 300 | 400 | 2 |
+| 1.000 | 2.000 | 3.000 | 4.000 | 2 |
+| 10.000 | 20.000 | 30.000 | 40.000 | 2 |
+| 100.000 | 200.000 | 300.000 | 400.000 | 2 |
 
-| Función | Tiempo con 10.000 | Proyección con 1.000.000 |
-|---|---:|---:|
-| `totalVendido` | 0,223 ms | 22,3 ms |
-| `unidadesVendidas` | 0,296 ms | 29,6 ms |
-| `ventaMayor` | 0,246 ms | 24,6 ms |
-| `ticketPromedio` | 0,272 ms | 27,2 ms |
-| `ventasPorCiudad` | 0,658 ms | 65,8 ms |
-| `totalVendidoM` | 0,444 ms | 44,4 ms |
-| `unidadesVendidasM` | 0,415 ms | 41,5 ms |
-| `ventasPorCiudadM` | 0,407 ms | 40,7 ms |
-| `ventaMayorM` | 0,337 ms | 33,7 ms |
-| `ticketPromedioM` | 0,476 ms | 47,6 ms |
-| `totalPorCiudad` | 3,530 ms | 353,0 ms |
-| `unidadesPorProducto` | 0,663 ms | 66,3 ms |
-| `topProductosPorValor` | 0,787 ms | 78,7 ms |
-| `ventasDelDia` | 0,265 ms | 26,5 ms |
-| `totalCiudadCadena` | 0,930 ms | 93,0 ms |
-| `totalCiudadUnaPasada` | 0,405 ms | 40,5 ms |
+### Crecimiento de las operaciones
 
-Estas proyecciones son estimaciones para funciones de crecimiento lineal. No representan mediciones reales con un millón de registros. En funciones que dependen del número de categorías, productos o resultados, se supone que esos valores mantienen una proporción similar a la prueba.
+| Cambio de tamaño | `totalVendido` | `ventaMayor` | `totalPorCiudad` | `primeraVenta` |
+|---|---:|---:|---:|---:|
+| 100 → 1.000 | x10 | x10 | x10 | x1 |
+| 1.000 → 10.000 | x10 | x10 | x10 | x1 |
+| 10.000 → 100.000 | x10 | x10 | x10 | x1 |
 
-`valorVenta` fue medido ejecutándolo 10.000 veces: 0,424 ms en total. Esto equivale aproximadamente a 0,0000424 ms por llamada en esta prueba. No debe interpretarse como el tiempo de una sola venta.
+### Interpretación
 
-### Proyección de clientes recurrentes
+Al multiplicar por diez el tamaño del arreglo, las operaciones de `totalVendido`, `ventaMayor` y `totalPorCiudad` también se multiplican por diez.
 
-Esta función requiere un análisis diferente porque su crecimiento no es lineal.
+Esto confirma el comportamiento lineal O(n) de las tres funciones instrumentadas.
 
-En las mediciones anteriores se obtuvo:
+`primeraVenta` mantiene dos operaciones independientemente del tamaño del arreglo, lo que evidencia un comportamiento constante O(1).
 
-- 100.000 ventas: 82,478 segundos.
-- Extrapolación cuadrática a 1.000.000: 8.247,8 segundos, aproximadamente 2 horas y 17 minutos.
+**Nota:** el contador representa las operaciones definidas explícitamente en la instrumentación. No contabiliza todas las instrucciones internas ejecutadas por JavaScript ni mide milisegundos.
 
-La medición actual con 10.000 ventas fue de 406,822 ms. Una extrapolación cuadrática desde ese único resultado daría aproximadamente 4.068,22 segundos (1 hora y 8 minutos) para un millón de ventas.
+## 5. MiniReto 9 — Optimización de clientes recurrentes
 
-Las dos estimaciones no coinciden. Esto evidencia que el resultado depende de la distribución aleatoria de clientes y de las condiciones de ejecución. Por eso, la proyección de 1 millón debe tomarse como una aproximación, no como una garantía.
+Se compararon tres implementaciones para identificar clientes que realizaron más de una compra.
 
-## 5. Riesgos de rendimiento ordenados
+### Mediciones experimentales
 
-1. **`clientesRecurrentes`: riesgo muy alto.** Tiene recorridos anidados y búsquedas con `includes`. Su tiempo aumenta considerablemente al crecer el volumen de ventas.
-2. **`totalPorCiudad`: riesgo medio.** Tiene un tiempo superior al de otras funciones lineales en la prueba. Su coste espacial depende de la cantidad de ciudades.
-3. **Funciones con métodos encadenados (`M`): riesgo bajo a medio.** Pueden crear arreglos intermedios y consumir más memoria que una implementación de una sola pasada.
-4. **`totalCiudadCadena`: riesgo bajo a medio.** Es lineal, pero crea estructuras temporales que no necesita la versión de una pasada.
-5. **Funciones lineales con acumuladores: riesgo bajo.** Recorren los registros una vez y mantienen espacio auxiliar constante, salvo los resultados que deban devolver.
-
-## 6. Plan de optimización del mayor riesgo
-
-La prioridad es optimizar `clientesRecurrentes`.
-
-Propuesta:
-
-- Reemplazar las búsquedas repetidas con `includes()` por estructuras `Set` o `Map`.
-- Registrar cuántas veces aparece cada cliente durante un solo recorrido.
-- Identificar los clientes con más de una aparición a partir de los conteos.
-- Mantener la información de recurrencia sin recorrer repetidamente el arreglo de ventas.
-- Comparar los resultados de la nueva versión con la implementación actual para verificar que ambas identifican los mismos clientes.
-- Medir nuevamente con 10.000, 100.000 y 1.000.000 de ventas.
-
-La optimización propuesta busca un tiempo esperado O(n), con espacio O(u), donde u representa el número de clientes distintos.
-
-**Esta optimización queda como propuesta: no se implementa en la versión v0.2.**
-
-## 7. Conclusión
-
-Las pruebas muestran que la mayoría de las funciones del motor tienen un comportamiento lineal y tiempos bajos con 10.000 ventas. La comparación entre `totalCiudadCadena` y `totalCiudadUnaPasada` evidencia que evitar arreglos intermedios puede mejorar el rendimiento y reducir el uso de memoria.
-
-El principal problema identificado es `clientesRecurrentes`, cuyo tiempo de ejecución es considerablemente superior al resto. Por ello, se establece como prioridad para la siguiente optimización del motor.
- 
- ## Comparación antes y después — MiniReto 9
-
-Se comparó la implementación original de `clientesRecurrentes` con las nuevas implementaciones basadas en Set y Map.
-
-| Cantidad de ventas | Original | Set | Map |
+| Ventas | Original | Set | Map |
 |---:|---:|---:|---:|
 | 1.000 | 5,386 ms | 0,368 ms | 1,178 ms |
 | 10.000 | 433,936 ms | 2,304 ms | 2,038 ms |
 | 100.000 | No ejecutada | 14,651 ms | 30,542 ms |
 
-Las pruebas demuestran una mejora importante en el tiempo de ejecución. Con 10.000 ventas, Set fue aproximadamente 188 veces más rápido y Map aproximadamente 213 veces más rápido que la versión original.
+La versión original no se ejecutó con 100.000 ventas debido a su alto coste computacional.
 
-Con 100.000 ventas, Set y Map cumplieron el requisito de ejecución inferior a un segundo.
+### Análisis
 
-La solución optimizada utiliza memoria adicional O(u), siendo u el número de clientes distintos. Este consumo permite reducir el trabajo repetitivo y obtener una complejidad temporal esperada O(n).
+- Set fue aproximadamente 188 veces más rápido que la versión original en la prueba de 10.000 ventas.
+- Map fue aproximadamente 213 veces más rápido en esa misma prueba.
+- Con 100.000 ventas, ambas alternativas optimizadas completaron el procesamiento en menos de un segundo.
+- Set obtuvo el mejor tiempo registrado con 100.000 ventas.
 
-**Conclusión:** se conserva la implementación original como referencia y se incorporan las versiones Set y Map como alternativas optimizadas. En las mediciones realizadas, Set obtuvo el mejor rendimiento con 100.000 ventas.
+La optimización utiliza memoria adicional O(u), donde u representa la cantidad de clientes distintos.
+
+**Conclusión:** se conserva la solución original como referencia y se utilizan las versiones Set y Map para reducir el coste de procesamiento.
+
+## 6. MiniReto 10 — Map y análisis comercial
+
+Se implementaron funciones para resolver tres necesidades del negocio:
+
+- Encontrar dos productos que sumen un valor objetivo.
+- Identificar el producto más frecuente por ciudad.
+- Encontrar el primer cliente que realizó una sola compra.
+
+### Funciones implementadas
+
+| Función | Complejidad temporal | Complejidad espacial |
+|---|---|---|
+| `comboRegaloFuerzaBruta` | O(n²) | O(1) |
+| `comboRegalo` | O(n) esperado | O(n) |
+| `productoEstrellaPorCiudad` | O(n) esperado | O(q) |
+| `primerClienteUnico` | O(n) esperado | O(u) |
+
+### Pruebas realizadas
+
+Se verificaron combinaciones de productos para distintos presupuestos:
+
+- $87.000: Origen Huila 500 g y Origen Sierra 500 g.
+- $61.000: Origen Nariño 250 g y Taza de cerámica.
+- $50.000: no se encontró una combinación válida.
+
+También se probaron arreglos vacíos, catálogo vacío, frecuencias de productos por ciudad y clientes sin compras repetidas.
+
+**Conclusión:** Map permitió resolver los problemas de búsqueda y conteo evitando comparaciones repetitivas.
+
+## 7. MiniReto 11 — Ventana deslizante y dos punteros
+
+Se implementaron técnicas para encontrar la mejor semana de ventas y la combinación de productos más cercana a un presupuesto.
+
+### Mejor semana
+
+| Función | Complejidad temporal | Complejidad espacial |
+|---|---|---|
+| `mejorSemanaBruta` | O(n × k) | O(1) |
+| `mejorSemana` | O(n) | O(1) |
+
+La ventana deslizante calcula la primera suma y luego actualiza el total agregando el nuevo día y retirando el día que sale de la ventana.
+
+### Resultados de rendimiento
+
+Se generaron 100.000 días y se compararon las dos implementaciones.
+
+| Implementación | Tiempo |
+|---|---:|
+| Fuerza bruta | 2,228 ms |
+| Ventana deslizante | 0,724 ms |
+
+La versión optimizada fue aproximadamente 3,08 veces más rápida en esa ejecución.
+
+Ambas versiones devolvieron el mismo resultado:
+
+- Total: 6.421.
+- Día de inicio: 62.793.
+
+### Dos punteros
+
+La función `parMasCercano` ordena una copia del catálogo y utiliza dos posiciones para buscar la pareja de productos que más se acerque al presupuesto sin superarlo.
+
+Su complejidad total es O(n log n), determinada por el ordenamiento. El recorrido posterior con dos punteros es O(n).
+
+Para un presupuesto de $100.000, la combinación encontrada fue:
+
+| Producto | Precio |
+|---|---:|
+| Filtros de papel x100 | $18.000 |
+| Origen Huila 1 kg | $79.000 |
+| **Total** | **$97.000** |
+
+Dinero restante: $3.000.
+
+## 8. Análisis del reporte integrado v1.0
+
+El archivo `src/reporte.js` integra las funciones optimizadas y genera un reporte comercial por consola.
+
+### Indicadores incluidos
+
+1. Resumen general de ventas.
+2. Ventas por ciudad.
+3. Unidades por producto.
+4. Top 3 de productos por valor.
+5. Clientes recurrentes.
+6. Producto estrella por ciudad.
+7. Combo regalo sugerido.
+8. Cliente recomendado para cupón.
+9. Mejor semana de ventas.
+
+### Complejidad general
+
+El reporte utiliza principalmente recorridos lineales sobre las ventas.
+
+Las operaciones de mayor relevancia son:
+
+- Cálculos generales: O(n).
+- Agrupación por ciudad: O(n) esperado.
+- Agrupación por producto: O(n) esperado.
+- Clientes recurrentes con Set: O(n) esperado.
+- Producto estrella por ciudad: O(n) esperado.
+- Cliente único: O(n) esperado.
+- Totales diarios: O(n), más la ordenación de las fechas.
+- Mejor semana: O(d), donde d es el número de días.
+- Top de productos: O(n + p log p).
+- Combo regalo: O(m log m), donde m es la cantidad de productos del catálogo, por el ordenamiento de dos punteros.
+
+La complejidad dominante depende de la cantidad de productos distintos y del número de registros. Para los datos generados, el catálogo y las categorías tienen un tamaño pequeño.
+
+**No se ha registrado todavía una medición específica del tiempo total de ejecución del reporte v1.0.** Las pruebas de funcionamiento con 100.000 ventas confirman que el reporte procesa ese volumen, pero no constituyen por sí solas un benchmark temporal.
+
+## 9. Pruebas funcionales del reporte v1.0
+
+Se ejecutaron los siguientes comandos:
+
+| Comando | Objetivo | Resultado |
+|---|---|---|
+| `node src/reporte.js` | Procesar las ventas de ejemplo. | Reporte generado correctamente. |
+| `node src/reporte.js 100000` | Procesar 100.000 ventas generadas. | Reporte generado correctamente. |
+| `node src/reporte.js 0` | Comprobar el comportamiento sin ventas. | Reporte generado sin errores. |
+
+### Resultados relevantes
+
+Con los datos reales:
+
+- Ventas registradas: 12.
+- Total vendido: $985.000.
+- Unidades vendidas: 21.
+- Clientes recurrentes: 3.
+- Cliente recomendado para cupón: C04.
+- Combo sugerido: $97.000.
+
+Con 100.000 ventas generadas:
+
+- Se procesaron los 100.000 registros.
+- Se identificaron 26.676 clientes recurrentes en esa ejecución.
+- Se calcularon los totales por ciudad y producto.
+- Se obtuvo la mejor semana de ventas.
+
+Los datos generados son aleatorios, por lo que los valores comerciales pueden variar entre ejecuciones.
+
+Con cero ventas, el programa mostró indicadores vacíos o en cero sin generar errores.
+
+## 10. Conclusiones generales
+
+Durante la evolución del motor se identificaron y optimizaron las operaciones con mayor coste computacional.
+
+Los principales aprendizajes fueron:
+
+- Los recorridos simples permiten soluciones O(n) con espacio auxiliar constante.
+- Los métodos encadenados pueden crear arreglos intermedios y aumentar el consumo de memoria.
+- Set y Map permiten reemplazar búsquedas repetitivas por consultas de tiempo constante esperado.
+- La ventana deslizante evita volver a sumar ventanas completas.
+- Los dos punteros permiten buscar parejas después de ordenar los datos.
+- La medición de operaciones y la medición de tiempo son herramientas diferentes y complementarias.
+
+El reporte v1.0 integra estas soluciones en un flujo de análisis comercial y permite trabajar tanto con los datos de ejemplo como con volúmenes generados desde la terminal.

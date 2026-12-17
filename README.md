@@ -1,165 +1,295 @@
-# cafe-origen-analitica
-# Café Origen · Analítica de ventas
 
-## Qué es
+# ☕ Café Origen — Motor de Analítica v1.0
 
-Un pequeño motor de análisis de ventas para Café Origen, escrito en JavaScript y ejecutado con Node.js.
-Lee un registro de ventas y lo convierte en un **reporte por consola** con los indicadores que necesita
-la gerente: cuánto se vendió, cuántas unidades salieron, qué ciudades y productos rinden más y cómo
-fue un día concreto. No necesita abrir ni modificar el código para ver el reporte.
+Motor de analítica de ventas desarrollado en JavaScript con Node.js. Permite procesar registros comerciales, calcular indicadores, identificar patrones de compra y generar recomendaciones para apoyar la toma de decisiones de Café Origen.
 
-- Sin dependencias externas: no hay que instalar nada, solo tener Node.js.
-- Los datos viven en `src/datos.js` (12 ventas de ejemplo, del 1 al 6 de septiembre de 2026).
-- Versión: **v0.1**.
+El proyecto evoluciona desde funciones básicas de análisis hasta un motor integrado que aplica estructuras de datos y técnicas de optimización algorítmica.
 
-## Requisitos
+---
 
-- **Node.js** (probado con la versión 22). Para comprobar que lo tienes, escribe `node --version` en la terminal.
+## 1. Objetivos del proyecto
 
-## Cómo ejecutarlo
+Desarrollar un motor capaz de responder preguntas relevantes para el negocio:
 
-1. Abre una terminal **en la carpeta del proyecto**, la que contiene la carpeta `src`.
-   (Si la ruta tiene espacios, escríbela entre comillas al usar `cd`.)
-2. Ejecuta:
+- ¿Cuánto se ha vendido?
+- ¿Cuántas unidades se han comercializado?
+- ¿Qué ciudad genera más ingresos?
+- ¿Qué productos tienen mayor participación?
+- ¿Qué clientes compran recurrentemente?
+- ¿Cuál es el producto más frecuente en cada ciudad?
+- ¿Qué cliente podría recibir un cupón?
+- ¿Cuál es la mejor semana de ventas?
+- ¿Qué combinación de productos se acerca más a un presupuesto de regalo?
+
+## 2. Tecnologías utilizadas
+
+| Tecnología | Uso |
+|---|---|
+| JavaScript | Lenguaje de programación. |
+| Node.js | Entorno de ejecución. |
+| Visual Studio Code | Entorno de desarrollo. |
+| Git | Control de versiones. |
+| GitHub | Repositorio y seguimiento del proyecto. |
+
+El proyecto no requiere dependencias externas para ejecutar el motor.
+
+**Requisito:** Node.js, probado con la versión 22.
+
+## 3. Instalación y ejecución
+
+Clona el repositorio:
+
+```bash
+git clone https://github.com/Diddier10/cafe-origen-analitica.git
+```
+
+Entra en la carpeta:
+
+```bash
+cd cafe-origen-analitica
+```
+
+Comprueba la instalación de Node.js:
+
+```bash
+node --version
+```
+
+### Generar el reporte con los datos reales
 
 ```bash
 node src/reporte.js
 ```
 
-Esto imprime el reporte completo. Con los datos de ejemplo se ve así:
+El programa utiliza los registros almacenados en `src/datos.js`.
 
-```
-CAFÉ ORIGEN - REPORTE DE VENTAS
-================================
+### Generar un reporte con datos simulados
 
-RESUMEN GENERAL
-Total vendido: $ 985.000
-Unidades vendidas: 21
-Ticket promedio por compra: $ 89.545
-Venta más grande: $ 168.000 (ID 10, Origen Nariño 500 g, Pereira)
+El programa permite indicar desde la terminal la cantidad de ventas que se desea generar.
 
-VENTAS POR CIUDAD
-Medellín: $ 356.000
-Bogotá: $ 276.000
-Cali: $ 185.000
-Pereira: $ 168.000
-
-UNIDADES POR PRODUCTO
-Origen Huila 500 g: 3
-Origen Nariño 500 g: 5
-Prensa francesa: 2
-Origen Sierra 500 g: 5
-Origen Nariño 250 g: 2
-Molino manual: 4
-
-TOP 3 DE PRODUCTOS POR VALOR
-1. Origen Sierra 500 g: $ 225.000
-2. Molino manual: $ 198.000
-3. Origen Nariño 500 g: $ 194.000
-
-RESUMEN DEL DÍA 2026-09-03
-Total vendido: $ 187.000
-Unidades vendidas: 5
-Ticket promedio por compra: $ 93.500
-Venta más grande: $ 135.000 (ID 5, Origen Sierra 500 g, medellín )
-
-RESUMEN DEL DÍA 2026-09-07
-Total vendido: $ 0
-Unidades vendidas: 0
-Ticket promedio por compra: $ 0
-Venta más grande: sin ventas registradas
+```bash
+node src/reporte.js 1000
 ```
 
-El último bloque muestra cómo se comporta el reporte con un día sin ventas: todo en cero y
-"sin ventas registradas", nunca `NaN`.
+Otros ejemplos:
 
-### Otros comandos (para quien mantiene el código)
-
-| Comando | Para qué sirve | Resultado esperado |
-|---|---|---|
-| `node src/verificar.js` | Compara cada indicador calculado con ciclos contra su versión con métodos de arreglo | Cada par muestra `OK` |
-| `node src/pruebas.js` | Pruebas de las funciones con el arreglo completo, un elemento y un arreglo vacío | Todas aprobadas |
-| `node src/reproducir_errores.js` | Reproduce los dos errores reportados por la gerente y comprueba que siguen corregidos | `Sin regresiones` |
-
-### Cambiar los días del resumen
-
-El reporte muestra el resumen de dos días fijos. Para cambiarlos, edita las dos constantes del
-inicio de `src/reporte.js` (formato `AAAA-MM-DD`):
-
-```javascript
-const DIA_CON_VENTAS = '2026-09-03';
-const DIA_SIN_VENTAS = '2026-09-07';
+```bash
+node src/reporte.js 10000
+node src/reporte.js 100000
+node src/reporte.js 0
 ```
 
-## Qué preguntas responde
+Si no se proporciona un número, se utilizan los datos reales. Si se proporciona un entero no negativo, se generan ventas aleatorias.
 
-| Pregunta del negocio | Función (`src/analitica.js`) | Dónde aparece en el reporte |
-|---|---|---|
-| ¿Cuánto se vendió en total? | `totalVendido` | Resumen general |
-| ¿Cuántas unidades salieron? | `unidadesVendidas` | Resumen general |
-| ¿Cuál fue la venta más grande? | `ventaMayor` | Resumen general |
-| ¿Cuánto gasta en promedio un cliente por compra? | `ticketPromedio` | Resumen general |
-| ¿Cuánto se vendió en cada ciudad? | `totalPorCiudad` | Ventas por ciudad |
-| ¿Cuánto se vendió en una ciudad concreta? | `ventasPorCiudad` | No aparece; se usa desde el código |
-| ¿Cuántas unidades se vendieron de cada producto? | `unidadesPorProducto` | Unidades por producto |
-| ¿Qué tres productos generaron más dinero? | `topProductosPorValor` | Top 3 de productos por valor |
-| ¿Cómo fue un día concreto? | `ventasDelDia` (más las funciones de arriba) | Resumen del día |
+## 4. Funcionalidades del motor
 
-Las funciones de `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio` y `ventasPorCiudad`
-tienen dos versiones que deben dar siempre el mismo resultado: una con ciclos `for...of` (la de
-referencia) y otra con métodos de arreglo, cuyo nombre termina en `M`. `verificar.js` lo comprueba.
+El reporte integrado v1.0 presenta nueve secciones:
 
-## Reglas de cálculo
+| Funcionalidad | Descripción |
+|---|---|
+| Resumen general | Total vendido, unidades, ticket promedio y venta más grande. |
+| Ventas por ciudad | Agrupa los ingresos por ciudad. |
+| Unidades por producto | Calcula las unidades comercializadas de cada producto. |
+| Top 3 de productos | Clasifica los productos por valor generado. |
+| Clientes recurrentes | Identifica clientes con más de una compra. |
+| Producto estrella por ciudad | Encuentra el producto con mayor frecuencia en cada ciudad. |
+| Combo regalo | Recomienda dos productos según un presupuesto. |
+| Cliente para cupón | Identifica el primer cliente con una sola compra. |
+| Mejor semana | Encuentra los siete días consecutivos con mayores ventas. |
 
-- **Venta válida:** una venta con `cantidad` distinta de 0. Las ventas con cantidad 0 no cuentan en
-  ningún indicador.
-- **Valor de una venta:** `cantidad × precio`.
-- **Ticket promedio por compra:** total vendido ÷ número de ventas válidas. Es por registro de venta,
-  no por cliente distinto. Sin ventas válidas, vale 0.
-- **Ciudades:** se normalizan al agrupar (se ignoran espacios sobrantes y mayúsculas), así `"Bogotá"`,
-  `"Bogotá "` y `"BOGOTÁ"` cuentan como una sola ciudad, que se muestra como `Bogotá`.
-- **Productos:** se agrupan por nombre completo, incluido el gramaje: `Origen Nariño 250 g` y
-  `Origen Nariño 500 g` son productos distintos. Solo se ignoran los espacios sobrantes.
-- **Top de productos:** de mayor a menor valor generado. En un empate, orden alfabético por nombre.
-- **Día sin ventas:** todos los indicadores valen 0 y la venta más grande se informa como
-  "sin ventas registradas".
-- **Las funciones no modifican los datos originales.**
+## 5. Algoritmos y técnicas implementadas
 
-## Estructura del proyecto
+El proyecto incluye diferentes soluciones para comparar su eficiencia.
 
+### Ciclos y métodos de arreglos
+
+Se implementaron versiones con ciclos y métodos como:
+
+- `filter()`
+- `map()`
+- `reduce()`
+- `sort()`
+
+Se compararon sus resultados y sus diferencias en complejidad espacial.
+
+### Set y Map
+
+Se utilizaron estructuras de datos para optimizar las búsquedas y los conteos.
+
+Funciones principales:
+
+- `clientesRecurrentesSet()`
+- `comprasPorCliente()`
+- `clientesRecurrentesMap()`
+- `comboRegalo()`
+- `productoEstrellaPorCiudad()`
+- `primerClienteUnico()`
+
+La utilización de Set y Map permite obtener búsquedas e inserciones de complejidad O(1) esperada.
+
+### Ventana deslizante
+
+Se implementó `mejorSemana()` para calcular la suma máxima de una ventana de días consecutivos.
+
+En lugar de volver a sumar todos los días de cada ventana, se actualiza el total agregando el nuevo día y retirando el anterior.
+
+- Solución de fuerza bruta: O(n × k).
+- Solución optimizada: O(n).
+- Espacio auxiliar: O(1).
+
+### Dos punteros
+
+Se implementó `parMasCercano()` para encontrar dos productos distintos cuya suma sea lo más cercana posible al presupuesto sin superarlo.
+
+La función ordena una copia del catálogo y utiliza dos punteros para buscar la mejor combinación.
+
+- Complejidad temporal: O(n log n).
+- Complejidad espacial: O(n).
+
+## 6. Catálogo y recomendación comercial
+
+El catálogo se encuentra en `src/catalogo.js`.
+
+Incluye productos de Café Origen y accesorios de cafetería.
+
+El reporte utiliza un presupuesto de referencia de **$100.000 COP** para recomendar un combo de regalo.
+
+Ejemplo de resultado:
+
+| Producto | Precio |
+|---|---:|
+| Filtros de papel x100 | $18.000 |
+| Origen Huila 1 kg | $79.000 |
+| **Total** | **$97.000** |
+
+Dinero restante: $3.000.
+
+La función `parMasCercano()` trabaja con dos productos diferentes y no supera el presupuesto establecido.
+
+## 7. Generación de datos
+
+El archivo `src/generador.js` permite generar conjuntos de ventas de diferentes tamaños.
+
+Características:
+
+- Cuatro ciudades: Medellín, Bogotá, Cali y Pereira.
+- Diferentes productos y precios.
+- Fechas distribuidas durante septiembre de 2026.
+- Identificadores de venta.
+- Clientes generados aleatoriamente.
+- Cantidades aleatorias entre una y cinco unidades.
+
+Ejemplo:
+
+```bash
+node src/reporte.js 100000
 ```
-src/
-├── datos.js              Registro de ventas (los datos de ejemplo)
-├── analitica.js          Funciones de cálculo (la lógica del proyecto)
-├── reporte.js            Reporte por consola
-├── verificar.js          Compara la versión con ciclo y la versión con métodos
-├── pruebas.js            Pruebas de las funciones
-└── reproducir_errores.js Reproducción de los errores reportados por la gerente
+
+Los resultados comerciales de los datos simulados pueden variar entre ejecuciones debido a la generación aleatoria.
+
+## 8. Medición y rendimiento
+
+El archivo `src/medir.js` instrumenta determinadas funciones para contar operaciones y observar cómo crecen al aumentar los datos.
+
+Ejecuta:
+
+```bash
+node src/medir.js
 ```
 
-## Datos
+Se utilizan cuatro tamaños:
 
-Cada venta en `src/datos.js` tiene esta forma:
+- 100 ventas.
+- 1.000 ventas.
+- 10.000 ventas.
+- 100.000 ventas.
 
-```javascript
-{ id: 1, fecha: "2026-09-01", cliente: "C01", producto: "Origen Huila 500 g",
-  ciudad: "Medellín", cantidad: 2, precio: 42000 }
+### Resultados de operaciones
+
+| Ventas | totalVendido | ventaMayor | totalPorCiudad | primeraVenta |
+|---:|---:|---:|---:|---:|
+| 100 | 200 | 300 | 400 | 2 |
+| 1.000 | 2.000 | 3.000 | 4.000 | 2 |
+| 10.000 | 20.000 | 30.000 | 40.000 | 2 |
+| 100.000 | 200.000 | 300.000 | 400.000 | 2 |
+
+### Interpretación
+
+Las funciones `totalVendido`, `ventaMayor` y `totalPorCiudad` presentan crecimiento lineal O(n) en las operaciones contabilizadas.
+
+La función `primeraVenta` presenta comportamiento constante O(1).
+
+Las mediciones de operaciones no deben confundirse con tiempos de ejecución en milisegundos.
+
+Para consultar el análisis completo de complejidad temporal, espacial y las mediciones históricas, revisa:
+
+**[RENDIMIENTO.md](RENDIMIENTO.md)**
+
+## 9. Estructura principal del proyecto
+
+```text
+cafe-origen-analitica/
+│
+├── src/
+│   ├── datos.js
+│   ├── analitica.js
+│   ├── catalogo.js
+│   ├── generador.js
+│   ├── medir.js
+│   └── reporte.js
+│
+├── README.md
+├── RENDIMIENTO.md
+└── bitacora.md
 ```
 
-Los datos de ejemplo incluyen casos límite a propósito: el ID 8 tiene cantidad 0 y el ID 5 trae la
-ciudad escrita como `"medellín "` (minúscula y con un espacio al final).
+### Responsabilidad de los archivos principales
 
-## Limitaciones conocidas (v0.1)
+| Archivo | Responsabilidad |
+|---|---|
+| `datos.js` | Contiene los registros de ventas de ejemplo. |
+| `analitica.js` | Contiene las funciones y algoritmos de análisis. |
+| `catalogo.js` | Define los productos y sus precios. |
+| `generador.js` | Genera ventas simuladas e instrumenta funciones. |
+| `medir.js` | Ejecuta las mediciones de operaciones. |
+| `reporte.js` | Integra las funciones y presenta el reporte final. |
+| `RENDIMIENTO.md` | Documenta complejidad y resultados experimentales. |
+| `bitacora.md` | Registra el proceso de desarrollo y los retos realizados. |
 
-- **No existe el ranking de productos por unidades.** El reporte lista las unidades por producto en el
-  orden en que aparecen en los datos, sin ordenarlas.
-- **La normalización de ciudades es parcial.** Unifica mayúsculas y espacios, pero no unifica
-  `"Bogota"` sin tilde con `"Bogotá"`, ni la tilde escrita como carácter combinado.
-- **No se validan los datos.** Una venta con `cantidad` o `precio` que no sean números produce `NaN`.
-- **Fechas:** se comparan como texto exacto en formato `AAAA-MM-DD`. Una fecha mal escrita se comporta
-  como un día sin ventas.
-- **Los días del resumen son fijos** y se cambian editando `reporte.js`; no se pasan por la terminal.
-- **La venta más grande muestra la ciudad tal como viene en los datos** (por ejemplo `medellín `).
-- **Precios por revisar en los datos:** el mismo producto aparece con precios distintos (por ejemplo
-  `Origen Nariño 500 g` a 26.000 en el ID 2 y a 42.000 en el ID 10, y `Molino manual` a 120.000 en el ID 7
-  y a 26.000 en el ID 12). No se han modificado porque falta confirmar si son errores de captura.
+## 10. Reglas de cálculo y consideraciones
+
+- Una venta con cantidad igual a cero no se incluye en los indicadores de ingresos ni unidades.
+- El valor de una venta se calcula multiplicando cantidad por precio.
+- El ticket promedio se calcula dividiendo el total vendido entre los registros de venta válidos.
+- Las ciudades se normalizan para agrupar diferencias de mayúsculas y espacios.
+- Los productos se agrupan por nombre, ignorando espacios sobrantes.
+- El producto estrella se determina por frecuencia de registros, no por cantidad de unidades.
+- El cliente único se determina por frecuencia de registros de compra.
+- El combo utiliza dos productos distintos.
+- La mejor semana considera siete días consecutivos, incluyendo días sin ventas con valor cero.
+
+**Consideración:** los datos de ejemplo y el catálogo son fuentes distintas. Los precios de algunos productos presentan diferencias entre registros históricos y catálogo, por lo que no deben interpretarse como una lista de precios oficial sin validación comercial.
+
+## 11. Evolución del proyecto
+
+| Etapa | Trabajo realizado |
+|---|---|
+| v0.1 | Estructura inicial, datos y funciones básicas de análisis. |
+| v0.2 | Generación de datos, medición de operaciones y análisis de complejidad. |
+| MiniReto 7 | Comparación de complejidad espacial y recorridos. |
+| MiniReto 9 | Optimización de clientes recurrentes con Set y Map. |
+| MiniReto 10 | Búsqueda de combinaciones y conteo de frecuencias con Map. |
+| MiniReto 11 | Optimización mediante ventana deslizante y dos punteros. |
+| v1.0 | Integración de las funcionalidades en un reporte analítico completo. |
+
+## 12. Documentación adicional
+
+- [Informe de rendimiento](RENDIMIENTO.md)
+- [Bitácora del proyecto](bitacora.md)
+- [Repositorio en GitHub](https://github.com/Diddier10/cafe-origen-analitica)
+
+---
+
+**Café Origen Analítica v1.0**
+
+Motor de análisis de ventas desarrollado como proyecto de aprendizaje y aplicación de estructuras de datos, algoritmos y análisis de complejidad con JavaScript.

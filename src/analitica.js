@@ -175,6 +175,23 @@ function ventasDelDia(ventas, fecha) {
     const fechaBuscada = fecha.trim();
     return ventas.filter((venta) => typeof venta.fecha === 'string' && venta.fecha.trim() === fechaBuscada);
 }
+function clientesRecurrentes(ventas) {
+    const recurrentes = [];
+
+    for (let i = 0; i < ventas.length; i++) {
+        for (let j = i + 1; j < ventas.length; j++) {
+
+            if (
+                ventas[i].cliente === ventas[j].cliente &&
+                !recurrentes.includes(ventas[i].cliente)
+            ) {
+                recurrentes.push(ventas[i].cliente);
+            }
+        }
+    }
+
+    return recurrentes;
+}
 
 module.exports = {
     valorVenta,
@@ -191,5 +208,6 @@ module.exports = {
     totalPorCiudad,
     unidadesPorProducto,
     topProductosPorValor,
-    ventasDelDia
+    ventasDelDia,
+    clientesRecurrentes
 };

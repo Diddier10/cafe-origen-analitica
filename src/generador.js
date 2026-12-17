@@ -1,4 +1,4 @@
-CONST =[
+const PRODUCTOS =[
     { producto:'Origen Huila 500 g',precio:42000},
     { producto:'Origen Nariño 500 g',precio:42000},
     { producto:'Origen Huila 250 g',precio:26000},
@@ -68,20 +68,26 @@ function totalVendidoContado(ventas, contador){
 
 function ventaMayorContado(ventas, contador){
     validarContador(contador);
-    let ventaMaxRegistro = null
-    let ventaMaxValor = -1
+
+    let ventaMaxRegistro = null;
+    let ventaMaxValor = -1;
+
     for (const venta of ventas) {
-        contador.operaciones++;                 
-        contador.operaciones++;                 
+        contador.operaciones++;
+        contador.operaciones++;
+
         if (venta.cantidad === 0) continue;
+
         const valor = valorVenta(venta);
         contador.operaciones++;
-        if(valor > ventaMaxValor){
-            ventaMaxRegistro = valor;
+
+        if (valor > ventaMaxValor) {
+            ventaMaxValor = valor;
             ventaMaxRegistro = venta;
-        }     
+        }
     }
-    return ventaMaxRegistro
+
+    return ventaMaxRegistro;
 }
 
 function totalPorCiudadContado(ventas, contador){

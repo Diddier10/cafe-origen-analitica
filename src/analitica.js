@@ -193,6 +193,53 @@ function clientesRecurrentes(ventas) {
     return recurrentes;
 }
 
+
+function totalCiudadCadena(ventas, ciudad) {
+    if (typeof ciudad !== 'string') {
+        return 0;
+    }
+
+    const ciudadBuscada = ciudad.trim().toLowerCase();
+
+    return ventas
+        .map(venta => ({
+            ...venta,
+            ciudadNormalizada: typeof venta.ciudad === 'string'
+                ? venta.ciudad.trim().toLowerCase()
+                : ''
+        }))
+        .filter(venta =>
+            venta.cantidad !== 0 &&
+            venta.ciudadNormalizada === ciudadBuscada
+        )
+        .map(venta => valorVenta(venta))
+        .reduce((acumulado, valor) => acumulado + valor, 0);
+}
+
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+    if (typeof ciudad !== 'string') {
+        return 0;
+    }
+
+    const ciudadBuscada = ciudad.trim().toLowerCase();
+    let total = 0;
+
+    for (const venta of ventas) {
+        if (venta.cantidad === 0) continue;
+        if (typeof venta.ciudad !== 'string') continue;
+
+        const ciudadVenta = venta.ciudad.trim().toLowerCase();
+
+        if (ciudadVenta === ciudadBuscada) {
+            total += valorVenta(venta);
+        }
+    }
+
+    return total;
+}
+
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -209,5 +256,7 @@ module.exports = {
     unidadesPorProducto,
     topProductosPorValor,
     ventasDelDia,
-    clientesRecurrentes
+    clientesRecurrentes,
+    totalCiudadCadena,
+    totalCiudadUnaPasada
 };

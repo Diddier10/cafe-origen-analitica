@@ -399,3 +399,79 @@ Ventas	Tiempo medido
 16.000	1,098 s
 100.000	82,478 s
 Interpretación: las mediciones realizadas se acercan a un crecimiento cuadrático para la distribución de datos generada. La estimación de un millón de ventas es una extrapolación cuadrática y no una medición real. El peor caso teórico puede ser mayor por el costo de includes().
+# MiniReto 7: Análisis de complejidad espacial
+
+## 1. Comparación de las implementaciones de totalCiudad
+
+Se implementaron dos versiones para calcular el total vendido en una ciudad.
+
+**Versión encadenada (`totalCiudadCadena`):**
+
+Utiliza los métodos `map`, `filter`, `map` y `reduce`. Realiza cuatro recorridos sobre los datos y crea tres arreglos intermedios. Además, el primer `map` genera objetos nuevos para normalizar las ciudades.
+
+- Complejidad temporal: O(n).
+- Complejidad espacial: O(n).
+- Recorridos: 4.
+- Arreglos nuevos: 3.
+
+**Versión de una pasada (`totalCiudadUnaPasada`):**
+
+Utiliza un único ciclo `for` y una variable acumuladora. Compara las ciudades y suma el valor de las ventas correspondientes sin crear arreglos intermedios.
+
+- Complejidad temporal: O(n).
+- Complejidad espacial: O(1).
+- Recorridos: 1.
+- Arreglos nuevos: 0.
+
+## 2. Comparación de complejidad temporal
+
+Aunque la versión encadenada realiza cuatro recorridos, cada uno tiene un crecimiento proporcional a n.
+
+O(n) + O(n) + O(n) + O(n) = O(4n) = O(n).
+
+Al eliminar las constantes, ambas implementaciones tienen complejidad temporal O(n). Sin embargo, la versión de una pasada realiza menos recorridos y evita operaciones adicionales de creación de estructuras.
+
+## 3. Clasificación de complejidad espacial del motor
+
+Se clasificaron las funciones según la memoria auxiliar que utilizan:
+
+| Función | Complejidad espacial |
+|---|---|
+| valorVenta | O(1) |
+| totalVendido | O(1) |
+| unidadesVendidas | O(1) |
+| ventaMayor | O(1) |
+| ticketPromedio | O(1) |
+| ventasPorCiudad | O(1) |
+| totalVendidoM | O(n) |
+| unidadesVendidasM | O(n) |
+| ventasPorCiudadM | O(n) |
+| ventaMayorM | O(n) |
+| ticketPromedioM | O(n) |
+| totalPorCiudad | O(c) |
+| unidadesPorProducto | O(p) |
+| topProductosPorValor | O(p) |
+| ventasDelDia | O(n) |
+| clientesRecurrentes | O(r) |
+| totalCiudadCadena | O(n) |
+| totalCiudadUnaPasada | O(1) |
+
+Donde n representa el número de ventas, c el número de ciudades distintas, p el número de productos distintos y r el número de clientes recurrentes.
+
+**Análisis de totalPorCiudad:** utiliza un objeto para almacenar el total acumulado de cada ciudad. Su memoria depende del número de ciudades distintas, por eso es O(c).
+
+**Análisis de topProductosPorValor:** crea un objeto para acumular los valores por producto y posteriormente genera arreglos para construir, copiar y ordenar el ranking. Su complejidad espacial es O(p).
+
+## 4. Prueba de equivalencia
+
+Se generaron 10.000 ventas utilizando `generador.js` y se ejecutaron las dos implementaciones con la misma información y la misma ciudad.
+
+Los resultados obtenidos fueron iguales, por lo que la prueba confirmó que ambas implementaciones entregan el mismo total para ese conjunto de datos.
+
+## 5. Decisión técnica
+
+Se seleccionó `totalCiudadUnaPasada` como implementación recomendada para el motor.
+
+Aunque la versión encadenada ofrece una lectura más declarativa, la versión de una pasada utiliza menos memoria auxiliar, realiza un solo recorrido y obtiene el mismo resultado.
+
+Esta decisión prioriza el uso eficiente de los recursos del servidor, especialmente porque el marketplace puede procesar grandes cantidades de ventas y necesita controlar el consumo de memoria.

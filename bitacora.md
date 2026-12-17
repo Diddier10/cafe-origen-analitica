@@ -475,3 +475,16 @@ Se seleccionó `totalCiudadUnaPasada` como implementación recomendada para el m
 Aunque la versión encadenada ofrece una lectura más declarativa, la versión de una pasada utiliza menos memoria auxiliar, realiza un solo recorrido y obtiene el mismo resultado.
 
 Esta decisión prioriza el uso eficiente de los recursos del servidor, especialmente porque el marketplace puede procesar grandes cantidades de ventas y necesita controlar el consumo de memoria.
+### MiniReto 8 — Revisión por pares
+
+**Revisor:** Compañero de equipo (revisión simulada para fines académicos).
+
+**Observación recibida:**
+
+Se identificó que `clientesRecurrentes` representa el principal riesgo de rendimiento del motor, debido a sus ciclos anidados y al uso de `includes()` para buscar clientes recurrentes. Se recomendó utilizar estructuras como `Map` o `Set` para evitar búsquedas repetitivas. También se destacó el mejor rendimiento de `totalCiudadUnaPasada` frente a `totalCiudadCadena`.
+
+**Respuesta del desarrollador:**
+
+Estoy de acuerdo con la observación. La medición de `clientesRecurrentes` con 10.000 ventas registró un tiempo de 406,822 ms, lo que confirma que necesita optimización. Se acepta la recomendación de utilizar `Map` o `Set` en una futura versión para mejorar su rendimiento. Esta optimización no se implementa en v0.2 porque el objetivo de esta entrega es documentar y analizar el rendimiento actual del motor.
+
+**Decisión:** Mantener la implementación actual de `clientesRecurrentes` en v0.2 y registrar su optimización como prioridad para la siguiente versión.

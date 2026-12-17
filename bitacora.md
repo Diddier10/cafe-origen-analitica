@@ -488,3 +488,85 @@ Se identificó que `clientesRecurrentes` representa el principal riesgo de rendi
 Estoy de acuerdo con la observación. La medición de `clientesRecurrentes` con 10.000 ventas registró un tiempo de 406,822 ms, lo que confirma que necesita optimización. Se acepta la recomendación de utilizar `Map` o `Set` en una futura versión para mejorar su rendimiento. Esta optimización no se implementa en v0.2 porque el objetivo de esta entrega es documentar y analizar el rendimiento actual del motor.
 
 **Decisión:** Mantener la implementación actual de `clientesRecurrentes` en v0.2 y registrar su optimización como prioridad para la siguiente versión.
+
+## MiniReto 9 — Optimización de clientes recurrentes
+
+### 1. Entender
+
+El problema consiste en identificar los clientes que realizaron más de una compra dentro de un arreglo de ventas.
+
+- **Entrada:** arreglo de ventas con identificador de cliente.
+- **Salida:** arreglo de clientes recurrentes sin duplicados.
+- **Restricción:** procesar 100.000 ventas en menos de un segundo.
+- **Condición:** las versiones optimizadas deben devolver los mismos resultados que la implementación original.
+
+### 2. Ejemplos y casos borde
+
+Se utilizaron los siguientes casos:
+
+- Clientes A, B, A, C, B: resultado A y B.
+- Clientes A, B, C: resultado vacío.
+- Cliente A, A, A: resultado A.
+- Arreglo vacío: resultado vacío.
+- Un solo cliente: resultado vacío.
+
+También se probaron los datos del Día 1 y 5.000 ventas generadas.
+
+### 3. Fuerza bruta
+
+La solución original utiliza dos ciclos anidados para comparar los clientes y `includes()` para evitar registrar un cliente recurrente más de una vez.
+
+Su complejidad temporal puede alcanzar O(n³) en el peor caso teórico debido a las búsquedas repetidas dentro del arreglo de recurrentes. En las mediciones se observa un crecimiento muy elevado.
+
+### 4. Idea de optimización
+
+Se identificaron dos alternativas:
+
+- **Set:** utilizar un conjunto de clientes vistos y otro conjunto de clientes recurrentes. Con `has()` se comprueba si el cliente ya apareció y con `add()` se registra.
+- **Map:** utilizar una estructura clave–valor para contar las compras de cada cliente. Después se seleccionan aquellos cuyo contador sea mayor que uno.
+
+Ambas alternativas evitan comparar repetidamente todos los registros.
+
+### 5. Implementación
+
+Se implementaron las funciones:
+
+- `clientesRecurrentesSet(ventas)`
+- `comprasPorCliente(ventas)`
+- `clientesRecurrentesMap(ventas)`
+
+La función original se conservó para realizar la comparación.
+
+Las versiones optimizadas tienen complejidad temporal esperada O(n) y complejidad espacial O(u), donde u representa la cantidad de clientes distintos.
+
+### 6. Pruebas y resultados
+
+Se verificó que las tres versiones devolvieran los mismos clientes utilizando los datos del Día 1 y 5.000 ventas generadas. Las comparaciones se realizaron ordenando los resultados.
+
+Todas las pruebas fueron superadas.
+
+#### Mediciones de rendimiento
+
+| Ventas | Original | Set | Map |
+|---:|---:|---:|---:|
+| 1.000 | 5,386 ms | 0,368 ms | 1,178 ms |
+| 10.000 | 433,936 ms | 2,304 ms | 2,038 ms |
+| 100.000 | No ejecutada | 14,651 ms | 30,542 ms |
+
+La versión original no se ejecutó con 100.000 ventas debido a su alto coste computacional.
+
+#### Análisis de resultados
+
+Las versiones optimizadas cumplen el requisito de procesar 100.000 ventas en menos de un segundo.
+
+Set obtuvo el mejor tiempo en la prueba de 100.000 registros, con 14,651 ms, mientras que Map registró 30,542 ms.
+
+#### Intercambio entre tiempo y memoria
+
+La optimización reduce considerablemente el tiempo de ejecución, pero necesita almacenar información adicional en memoria.
+
+Set almacena los clientes vistos y los recurrentes. Map almacena cada cliente y su número de compras. Por tanto, ambas soluciones utilizan espacio auxiliar O(u), donde u es la cantidad de clientes distintos.
+
+Este intercambio es conveniente porque se utiliza memoria adicional para evitar búsquedas repetitivas y mejorar el rendimiento.
+
+**Conclusión:** se logró optimizar el reporte de clientes recurrentes. Las versiones Set y Map producen los mismos resultados que la original y cumplen el objetivo de rendimiento con 100.000 ventas. La versión Set presentó el mejor resultado en esta prueba.

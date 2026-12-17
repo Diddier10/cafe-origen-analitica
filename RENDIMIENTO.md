@@ -121,3 +121,21 @@ La optimización propuesta busca un tiempo esperado O(n), con espacio O(u), dond
 Las pruebas muestran que la mayoría de las funciones del motor tienen un comportamiento lineal y tiempos bajos con 10.000 ventas. La comparación entre `totalCiudadCadena` y `totalCiudadUnaPasada` evidencia que evitar arreglos intermedios puede mejorar el rendimiento y reducir el uso de memoria.
 
 El principal problema identificado es `clientesRecurrentes`, cuyo tiempo de ejecución es considerablemente superior al resto. Por ello, se establece como prioridad para la siguiente optimización del motor.
+ 
+ ## Comparación antes y después — MiniReto 9
+
+Se comparó la implementación original de `clientesRecurrentes` con las nuevas implementaciones basadas en Set y Map.
+
+| Cantidad de ventas | Original | Set | Map |
+|---:|---:|---:|---:|
+| 1.000 | 5,386 ms | 0,368 ms | 1,178 ms |
+| 10.000 | 433,936 ms | 2,304 ms | 2,038 ms |
+| 100.000 | No ejecutada | 14,651 ms | 30,542 ms |
+
+Las pruebas demuestran una mejora importante en el tiempo de ejecución. Con 10.000 ventas, Set fue aproximadamente 188 veces más rápido y Map aproximadamente 213 veces más rápido que la versión original.
+
+Con 100.000 ventas, Set y Map cumplieron el requisito de ejecución inferior a un segundo.
+
+La solución optimizada utiliza memoria adicional O(u), siendo u el número de clientes distintos. Este consumo permite reducir el trabajo repetitivo y obtener una complejidad temporal esperada O(n).
+
+**Conclusión:** se conserva la implementación original como referencia y se incorporan las versiones Set y Map como alternativas optimizadas. En las mediciones realizadas, Set obtuvo el mejor rendimiento con 100.000 ventas.

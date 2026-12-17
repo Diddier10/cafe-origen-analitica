@@ -242,6 +242,105 @@ function clientesRecurrentesMap(ventas) {
     return recurrentes;
 }
 
+function comboRegaloFuerzaBruta(catalogo, valor) {
+    for (let i = 0; i < catalogo.length; i++) {
+        for (let j = i + 1; j < catalogo.length; j++) {
+            if (catalogo[i].precio + catalogo[j].precio === valor) {
+                return [catalogo[i], catalogo[j]];
+            }
+        }
+    }
+
+    return null;
+}
+
+function comboRegalo(catalogo, valor) {
+    const preciosVistos = new Map();
+
+    for (const producto of catalogo) {
+        const complemento = valor - producto.precio;
+
+        if (preciosVistos.has(complemento)) {
+            return [
+                preciosVistos.get(complemento),
+                producto
+            ];
+        }
+
+        preciosVistos.set(producto.precio, producto);
+    }
+
+    return null;
+}
+
+
+function productoEstrellaPorCiudad(ventas) {
+    const frecuencias = new Map();
+
+    // Primer recorrido: contar productos por ciudad.
+    for (const venta of ventas) {
+        const ciudad = venta.ciudad;
+        const producto = venta.producto;
+
+        if (!frecuencias.has(ciudad)) {
+            frecuencias.set(ciudad, new Map());
+        }
+
+        const productosCiudad = frecuencias.get(ciudad);
+
+        productosCiudad.set(
+            producto,
+            (productosCiudad.get(producto) || 0) + 1
+        );
+    }
+
+    // Segundo recorrido: encontrar el producto más frecuente.
+    const resultados = [];
+
+    for (const [ciudad, productos] of frecuencias) {
+        let productoEstrella = null;
+        let mayorFrecuencia = 0;
+
+        for (const [producto, cantidad] of productos) {
+            if (cantidad > mayorFrecuencia) {
+                mayorFrecuencia = cantidad;
+                productoEstrella = producto;
+            }
+        }
+
+        resultados.push({
+            ciudad,
+            producto: productoEstrella,
+            apariciones: mayorFrecuencia
+        });
+    }
+
+    return resultados;
+}
+
+function primerClienteUnico(ventas) {
+    const frecuencias = new Map();
+
+    // Primer recorrido: contar compras por cliente.
+    for (const venta of ventas) {
+        const cliente = venta.cliente;
+
+        frecuencias.set(
+            cliente,
+            (frecuencias.get(cliente) || 0) + 1
+        );
+    }
+
+    // Segundo recorrido: buscar el primer cliente único.
+    for (const venta of ventas) {
+        if (frecuencias.get(venta.cliente) === 1) {
+            return venta.cliente;
+        }
+    }
+
+    return null;
+}
+
 
 
 function totalCiudadCadena(ventas, ciudad) {
@@ -311,5 +410,9 @@ module.exports = {
     totalCiudadUnaPasada,
     clientesRecurrentesSet,
     comprasPorCliente,
-    clientesRecurrentesMap
+    clientesRecurrentesMap,
+    comboRegaloFuerzaBruta,
+    comboRegalo,
+    productoEstrellaPorCiudad,
+    primerClienteUnico
 };

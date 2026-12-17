@@ -570,3 +570,72 @@ Set almacena los clientes vistos y los recurrentes. Map almacena cada cliente y 
 Este intercambio es conveniente porque se utiliza memoria adicional para evitar búsquedas repetitivas y mejorar el rendimiento.
 
 **Conclusión:** se logró optimizar el reporte de clientes recurrentes. Las versiones Set y Map producen los mismos resultados que la original y cumplen el objetivo de rendimiento con 100.000 ventas. La versión Set presentó el mejor resultado en esta prueba.
+## MiniReto 10 — Complementos y conteo de frecuencias
+
+### 1. Entender
+
+El equipo comercial solicitó tres análisis: encontrar dos productos distintos que sumen el valor de una tarjeta regalo, identificar el producto más frecuente por ciudad y encontrar el primer cliente que realizó una sola compra.
+
+### 2. Ejemplos y casos borde
+
+Se utilizaron los siguientes valores para las tarjetas regalo:
+
+- $87.000: Origen Huila 500 g + Origen Sierra 500 g.
+- $61.000: Origen Nariño 250 g + Taza de cerámica.
+- $50.000: no existe una combinación válida.
+
+También se verificaron los casos de catálogo vacío, ventas vacías y empates en las frecuencias de productos.
+
+### 3. Fuerza bruta
+
+La primera solución de `comboRegalo` compara todos los pares posibles de productos mediante dos ciclos anidados.
+
+Su complejidad temporal es O(n²), porque compara cada producto con los siguientes. Su complejidad espacial auxiliar es O(1).
+
+### 4. Idea de optimización
+
+Se aplicaron estructuras Map para evitar comparaciones repetitivas:
+
+- Para `comboRegalo`, se almacenan los precios vistos y se busca el complemento necesario para alcanzar el valor objetivo.
+- Para `productoEstrellaPorCiudad`, se cuentan las apariciones de cada producto dentro de cada ciudad.
+- Para `primerClienteUnico`, se cuentan las compras por cliente y después se realiza un segundo recorrido para encontrar el primero cuyo conteo sea uno.
+
+### 5. Implementación
+
+Se implementaron las siguientes funciones:
+
+- `comboRegaloFuerzaBruta(catalogo, valor)`.
+- `comboRegalo(catalogo, valor)`.
+- `productoEstrellaPorCiudad(ventas)`.
+- `primerClienteUnico(ventas)`.
+
+La función optimizada de combos utiliza un Map de complementos. Las funciones de frecuencias utilizan Map como diccionario clave–valor.
+
+**Regla de desempate:** si dos productos tienen la misma frecuencia en una ciudad, se conserva el que apareció primero en el historial de ventas.
+
+### 6. Pruebas y resultados
+
+Todas las pruebas fueron superadas.
+
+- El combo de $87.000 fue encontrado correctamente.
+- El combo de $61.000 fue encontrado correctamente.
+- Para $50.000 se obtuvo null.
+- El catálogo vacío devolvió null.
+- `productoEstrellaPorCiudad` generó resultados por ciudad.
+- `primerClienteUnico` devolvió C04 con los datos del Día 1.
+- El arreglo de ventas vacío devolvió null para el primer cliente único.
+
+### Complejidad algorítmica
+
+| Función | Complejidad temporal | Complejidad espacial |
+|---|---|---|
+| `comboRegaloFuerzaBruta` | O(n²) | O(1) |
+| `comboRegalo` | O(n) esperado | O(n) |
+| `productoEstrellaPorCiudad` | O(n) esperado | O(p) |
+| `primerClienteUnico` | O(n) esperado | O(u) |
+
+Donde n es el número de productos o ventas, p es el número de pares ciudad-producto distintos y u es el número de clientes distintos.
+
+### Conclusión
+
+El MiniReto 10 permitió aplicar búsqueda de complementos y conteo de frecuencias mediante Map. Se reemplazaron comparaciones repetitivas por búsquedas de tiempo constante esperado, logrando soluciones lineales para los problemas de negocio.
